@@ -1,0 +1,145 @@
+# ==============================================================================
+# AvianPulse — Docker Swarm Stack Definition
+# ==============================================================================
+
+version: "3.8"
+
+services:
+  # ----------------------------------------------------------------------------
+  # PostgreSQL — Relational DB (hosts both `avianpulse` and `keycloak` DBs)
+  # Exposed ONLY internally on `db_net` (never published to the host).
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - db_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  # ----------------------------------------------------------------------------
+  # Keycloak — SSO / OAuth2 / OIDC Identity Provider
+  # Auto-imports `avianpulse-realm` on startup (`--import-realm`).
+  # Connects to PostgreSQL (`db_net`) and exposes JWT/JWKS to API (`auth_net`).
+  # ----------------------------------------------------------------------------
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME_STRICT: "false"
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8080:8080"
+    networks:
+      - db_net
+      - auth_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  # ----------------------------------------------------------------------------
+  # InfluxDB v2 — Time-Series DB for IoT sensor readings
+  # Auto-initialized on first boot via DOCKER_INFLUXDB_INIT_* variables.
+  # ----------------------------------------------------------------------------
+  influxdb:
+    image: influxdb:2.7-alpine
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_USER}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN}
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+    ports:
+      - "8086:8086"
+    networks:
+      - tsdb_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  # ----------------------------------------------------------------------------
+  # RabbitMQ — Message Broker for async IoT telemetry ingestion
+  # Only the web Management UI (15672) is published; AMQP (5672) stays internal.
+  # ----------------------------------------------------------------------------
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    ports:
+      - "15672:15672"
+    networks:
+      - broker_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  # ----------------------------------------------------------------------------
+  # Redis — Distributed In-Memory Store (rate-limiting & alert deduplication)
+  # Protected with `--requirepass` and strictly isolated on `cache_net`.
+  # ----------------------------------------------------------------------------
+  redis:
+    image: redis:alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    networks:
+      - cache_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+# ==============================================================================
+# Isolated Overlay Networks (Rule 3.1.9 — least-privilege service communication)
+# ==============================================================================
+networks:
+  auth_net:
+    driver: overlay
+    attachable: true
+  db_net:
+    driver: overlay
+    attachable: true
+  tsdb_net:
+    driver: overlay
+    attachable: true
+  broker_net:
+    driver: overlay
+    attachable: true
+  cache_net:
+    driver: overlay
+    attachable: true
+
+# ==============================================================================
+# Persistent Volumes (data survives container restarts and stack redeploys)
+# ==============================================================================
+volumes:
+  postgres_data:
+  influxdb_data:
+  rabbitmq_data:

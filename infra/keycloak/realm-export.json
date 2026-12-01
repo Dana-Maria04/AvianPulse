@@ -1,0 +1,80 @@
+{
+  "realm": "avianpulse-realm",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "clients": [
+    {
+      "clientId": "avianpulse-client",
+      "name": "AvianPulse Client",
+      "description": "OIDC Client for AvianPulse REST API",
+      "enabled": true,
+      "publicClient": true,
+      "redirectUris": [
+        "http://localhost:8000/*",
+        "http://localhost:8000"
+      ],
+      "webOrigins": [
+        "http://localhost:8000"
+      ],
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8000/*"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "crescator1",
+      "enabled": true,
+      "email": "crescator1@avianpulse.local",
+      "emailVerified": true,
+      "firstName": "Ana",
+      "lastName": "Popescu",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "crescator123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["crescator"]
+    },
+    {
+      "username": "medic1",
+      "enabled": true,
+      "email": "medic1@avianpulse.local",
+      "emailVerified": true,
+      "firstName": "Mihai",
+      "lastName": "Ionescu",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "medic123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["medic_veterinar"]
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "crescator",
+        "description": "Avian breeder / bird owner role"
+      },
+      {
+        "name": "medic_veterinar",
+        "description": "Avian veterinarian role"
+      }
+    ]
+  }
+}
