@@ -1,0 +1,48 @@
+# ==============================================================================
+# AvianPulse API Service — Spring Boot Configuration
+# All connection details are read from environment variables (Rule 3.1.8).
+# ==============================================================================
+
+server:
+  port: ${API_PORT:8000}
+
+spring:
+  application:
+    name: avianpulse-api
+
+  # PostgreSQL connection over the internal Swarm `db_net` overlay network
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  # Hibernate ORM settings (automatically creates/updates tables from @Entity classes)
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  # OAuth2 Resource Server — fetches Keycloak's RS256 public keys (JWKS) over `auth_net`.
+  # Using jwk-set-uri avoids host/container `iss` hostname mismatch (localhost vs keycloak).
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
+
+# InfluxDB v2 connection over the internal Swarm `tsdb_net` overlay network
+influxdb:
+  url: ${INFLUXDB_URL}
+  token: ${INFLUXDB_TOKEN}
+  org: ${INFLUXDB_ORG}
+  bucket: ${INFLUXDB_BUCKET}
+
+# Swagger / OpenAPI UI endpoint
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,8 +1,9 @@
 # Local environment variables (secrets)
 .env
 
-# Internal working notes (excluded from repo / Moodle archive)
+# Internal working & study notes (excluded from repo / Moodle archive)
 context.md
+learn.md
 
 # Python & test artifacts
 __pycache__/
@@ -10,6 +11,12 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+
+# Java / Maven build artifacts
+target/
+*.class
+*.jar
+*.war
 
 # Submission archives
 *.zip

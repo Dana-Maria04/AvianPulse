@@ -33,46 +33,46 @@
   ],
   "users": [
     {
-      "username": "crescator1",
+      "username": "breeder1",
       "enabled": true,
-      "email": "crescator1@avianpulse.local",
+      "email": "breeder1@avianpulse.local",
       "emailVerified": true,
       "firstName": "Ana",
       "lastName": "Popescu",
       "credentials": [
         {
           "type": "password",
-          "value": "crescator123",
+          "value": "breeder123",
           "temporary": false
         }
       ],
-      "realmRoles": ["crescator"]
+      "realmRoles": ["breeder"]
     },
     {
-      "username": "medic1",
+      "username": "vet1",
       "enabled": true,
-      "email": "medic1@avianpulse.local",
+      "email": "vet1@avianpulse.local",
       "emailVerified": true,
       "firstName": "Mihai",
       "lastName": "Ionescu",
       "credentials": [
         {
           "type": "password",
-          "value": "medic123",
+          "value": "vet123",
           "temporary": false
         }
       ],
-      "realmRoles": ["medic_veterinar"]
+      "realmRoles": ["veterinarian"]
     }
   ],
   "roles": {
     "realm": [
       {
-        "name": "crescator",
+        "name": "breeder",
         "description": "Avian breeder / bird owner role"
       },
       {
-        "name": "medic_veterinar",
+        "name": "veterinarian",
         "description": "Avian veterinarian role"
       }
     ]
