@@ -26,7 +26,7 @@ public class UserService {
 
     /**
      * Creates or updates the user's relational profile from Keycloak JWT claims.
-     * Guarantees automatic profile provisioning on first login (Rule 3.1.2).
+     * Guarantees automatic profile provisioning on first login.
      */
     @Transactional
     public User syncUserEntity(Jwt jwt) {
@@ -66,14 +66,21 @@ public class UserService {
     }
 
     /**
+     * Returns the existing User entity or auto-provisions it from JWT claims if missing.
+     */
+    @Transactional
+    public User getOrCreateUserEntity(Jwt jwt) {
+        UUID userId = UUID.fromString(jwt.getSubject());
+        return userRepository.findById(userId)
+            .orElseGet(() -> syncUserEntity(jwt));
+    }
+
+    /**
      * Returns the authenticated user's profile, auto-provisioning it if not yet synced.
      */
     @Transactional
     public UserResponse getCurrentUser(Jwt jwt) {
-        UUID userId = UUID.fromString(jwt.getSubject());
-        User user = userRepository.findById(userId)
-            .orElseGet(() -> syncUserEntity(jwt));
-        return UserResponse.from(user);
+        return UserResponse.from(getOrCreateUserEntity(jwt));
     }
 
     /**

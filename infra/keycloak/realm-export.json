@@ -1,6 +1,7 @@
 {
   "realm": "avianpulse-realm",
   "enabled": true,
+  "accessTokenLifespan": 1740,
   "sslRequired": "external",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
