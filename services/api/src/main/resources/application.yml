@@ -1,5 +1,5 @@
 # ==============================================================================
-# AvianPulse API Service — Spring Boot Configuration
+# AvianPulse API Service: Spring Boot Configuration
 # All connection details are read from environment variables (Rule 3.1.8).
 # ==============================================================================
 
@@ -27,7 +27,7 @@ spring:
       hibernate:
         format_sql: true
 
-  # OAuth2 Resource Server — fetches Keycloak's RS256 public keys (JWKS) over `auth_net`.
+  # OAuth2 Resource Server: fetches Keycloak's RS256 public keys (JWKS) over `auth_net`.
   # Using jwk-set-uri avoids host/container `iss` hostname mismatch (localhost vs keycloak).
   security:
     oauth2:

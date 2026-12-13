@@ -15,7 +15,7 @@ cd "${ROOT_DIR}"
 
 # Auto-create `.env` from `.env.example` for out-of-the-box execution (Rule 3.1.4)
 if [ ! -f ".env" ]; then
-    echo "No .env found — creating one from .env.example..."
+    echo "No .env found, creating one from .env.example..."
     cp .env.example .env
 fi
 

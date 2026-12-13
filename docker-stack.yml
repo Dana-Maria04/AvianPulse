@@ -1,12 +1,12 @@
 # ==============================================================================
-# AvianPulse — Docker Swarm Stack Definition
+# AvianPulse: Docker Swarm Stack Definition
 # ==============================================================================
 
 version: "3.8"
 
 services:
   # ----------------------------------------------------------------------------
-  # PostgreSQL — Relational DB (hosts both `avianpulse` and `keycloak` DBs)
+  # PostgreSQL: Relational DB (hosts both `avianpulse` and `keycloak` DBs)
   # Exposed ONLY internally on `db_net` (never published to the host).
   # ----------------------------------------------------------------------------
   postgres:
@@ -27,7 +27,7 @@ services:
         delay: 5s
 
   # ----------------------------------------------------------------------------
-  # Keycloak — SSO / OAuth2 / OIDC Identity Provider
+  # Keycloak: SSO / OAuth2 / OIDC Identity Provider
   # Auto-imports `avianpulse-realm` on startup (`--import-realm`).
   # Connects to PostgreSQL (`db_net`) and exposes JWT/JWKS to API (`auth_net`).
   # ----------------------------------------------------------------------------
@@ -56,7 +56,7 @@ services:
         delay: 5s
 
   # ----------------------------------------------------------------------------
-  # InfluxDB v2 — Time-Series DB for IoT sensor readings
+  # InfluxDB v2: Time-Series DB for IoT sensor readings
   # Auto-initialized on first boot via DOCKER_INFLUXDB_INIT_* variables.
   # ----------------------------------------------------------------------------
   influxdb:
@@ -81,7 +81,7 @@ services:
         delay: 5s
 
   # ----------------------------------------------------------------------------
-  # RabbitMQ — Message Broker for async IoT telemetry ingestion
+  # RabbitMQ: Message Broker for async IoT telemetry ingestion
   # Only the web Management UI (15672) is published; AMQP (5672) stays internal.
   # ----------------------------------------------------------------------------
   rabbitmq:
@@ -102,7 +102,7 @@ services:
         delay: 5s
 
   # ----------------------------------------------------------------------------
-  # Redis — Distributed In-Memory Store (rate-limiting & alert deduplication)
+  # Redis: Distributed In-Memory Store (rate-limiting & alert deduplication)
   # Protected with `--requirepass` and strictly isolated on `cache_net`.
   # ----------------------------------------------------------------------------
   redis:
@@ -117,7 +117,7 @@ services:
         delay: 5s
 
   # ----------------------------------------------------------------------------
-  # API Service [Custom — Java 21 / Spring Boot 3 / JPA]
+  # API Service [Custom: Java 21 / Spring Boot 3 / JPA]
   # Connects strictly to Keycloak (auth_net), PostgreSQL (db_net), and
   # InfluxDB (tsdb_net). Never touches RabbitMQ or Redis directly.
   # ----------------------------------------------------------------------------
@@ -149,7 +149,7 @@ services:
         delay: 5s
 
 # ==============================================================================
-# Isolated Overlay Networks (Rule 3.1.9 — least-privilege service communication)
+# Isolated Overlay Networks (Rule 3.1.9: least-privilege service communication)
 # ==============================================================================
 networks:
   auth_net:

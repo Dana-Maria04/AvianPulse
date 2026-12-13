@@ -23,7 +23,7 @@ public class OpenApiConfig {
             .info(new Info()
                 .title("AvianPulse REST API")
                 .version("0.1.0")
-                .description("Distributed IoT Avian Telemedicine Platform — SCD Project"))
+                .description("Distributed IoT Avian Telemedicine Platform - SCD Project"))
             .addSecurityItem(new SecurityRequirement().addList(BEARER_SCHEME))
             .components(new Components()
                 .addSecuritySchemes(BEARER_SCHEME, new SecurityScheme()
