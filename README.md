@@ -3,6 +3,10 @@
 **Course:** Concurrent and Distributed Systems (SCD)
 **Student:** Dana-Maria Caruntu, Group `342C3`
 
+<p align="center">
+  <img src="docs/AvianPulse_Gif.gif" alt="AvianPulse Intro Demo" width="720" />
+</p>
+
 ---
 
 ## 1. Project Purpose
