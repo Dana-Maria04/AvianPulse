@@ -1,0 +1,309 @@
+{
+  "info": {
+    "name": "AvianPulse REST API (Milestone 2)",
+    "description": "End-to-end verification collection for Auth, Users, Sensors, and Consultations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "API_URL", "value": "http://127.0.0.1:8000" },
+    { "key": "KEYCLOAK_URL", "value": "http://127.0.0.1:8080" },
+    { "key": "BREEDER_TOKEN", "value": "" },
+    { "key": "VET_TOKEN", "value": "" },
+    { "key": "VET_ID", "value": "" },
+    { "key": "SENSOR_ID", "value": "" },
+    { "key": "CONSULTATION_ID", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login breeder1 (Keycloak JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('BREEDER_TOKEN', json.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{KEYCLOAK_URL}}/realms/avianpulse-realm/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "client_id", "value": "avianpulse-client" },
+                { "key": "grant_type", "value": "password" },
+                { "key": "username", "value": "breeder1" },
+                { "key": "password", "value": "breeder123" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login vet1 (Keycloak JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('VET_TOKEN', json.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{KEYCLOAK_URL}}/realms/avianpulse-realm/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "client_id", "value": "avianpulse-client" },
+                { "key": "grant_type", "value": "password" },
+                { "key": "username", "value": "vet1" },
+                { "key": "password", "value": "vet123" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unauthenticated Request Rejected (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{API_URL}}/api/users/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users",
+      "item": [
+        {
+          "name": "Sync breeder1 Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Role is BREEDER', () => pm.expect(pm.response.json().role).to.eql('BREEDER'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{BREEDER_TOKEN}}" }],
+            "url": "{{API_URL}}/api/users/sync"
+          }
+        },
+        {
+          "name": "Sync vet1 Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('VET_ID', json.id);",
+                  "pm.test('Role is VETERINARIAN', () => pm.expect(json.role).to.eql('VETERINARIAN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{VET_TOKEN}}" }],
+            "url": "{{API_URL}}/api/users/sync"
+          }
+        },
+        {
+          "name": "List Available Veterinarians (breeder1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Contains at least one vet', () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{BREEDER_TOKEN}}" }],
+            "url": "{{API_URL}}/api/users/vets"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Sensors",
+      "item": [
+        {
+          "name": "Register Bird Ring Sensor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('SENSOR_ID', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{BREEDER_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{API_URL}}/api/sensors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category\": \"BIRD_RING\", \"metricType\": \"heart_rate\", \"targetLabel\": \"Parrot-Kiwi-01\"}"
+            }
+          }
+        },
+        {
+          "name": "List My Sensors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{BREEDER_TOKEN}}" }],
+            "url": "{{API_URL}}/api/sensors"
+          }
+        },
+        {
+          "name": "Update Sensor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Updated label', () => pm.expect(pm.response.json().targetLabel).to.eql('Parrot-Kiwi-02'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{BREEDER_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{API_URL}}/api/sensors/{{SENSOR_ID}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category\": \"BIRD_RING\", \"metricType\": \"heart_rate\", \"targetLabel\": \"Parrot-Kiwi-02\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Consultations",
+      "item": [
+        {
+          "name": "Book VIDEO Consultation (breeder1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('CONSULTATION_ID', json.id);",
+                  "pm.test('Status PENDING with videoLink', () => { pm.expect(json.status).to.eql('PENDING'); pm.expect(json.videoLink).to.not.be.null; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{BREEDER_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{API_URL}}/api/consultations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"vetId\": \"{{VET_ID}}\", \"sensorId\": \"{{SENSOR_ID}}\", \"scheduledAt\": \"2026-12-20T14:00:00Z\", \"type\": \"VIDEO\"}"
+            }
+          }
+        },
+        {
+          "name": "Complete Consultation (vet1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Status COMPLETED', () => pm.expect(pm.response.json().status).to.eql('COMPLETED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{VET_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{API_URL}}/api/consultations/{{CONSULTATION_ID}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"clinicalNotes\": \"Normal vitals.\", \"diagnosis\": \"Healthy bird.\"}"
+            }
+          }
+        },
+        {
+          "name": "Deactivate Sensor (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Soft deleted', () => pm.expect(pm.response.json().active).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{BREEDER_TOKEN}}" }],
+            "url": "{{API_URL}}/api/sensors/{{SENSOR_ID}}"
+          }
+        }
+      ]
+    }
+  ]
+}
