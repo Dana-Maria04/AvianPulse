@@ -110,9 +110,13 @@ docker stack services avianpulse
 
 *(Tip for Linux + Docker Swarm: use `127.0.0.1` instead of `localhost` to avoid IPv6 `::1` routing delays on the Swarm ingress mesh.)*
 
-### Optional: Inspect PostgreSQL tables directly
+### Optional: Inspect PostgreSQL tables & rows directly
 ```bash
-docker exec -it $(docker ps -q -f name=avianpulse_postgres) psql -U avianpulse -d avianpulse -c "\dt"
+# Show all tables created by Hibernate ORM and their current rows
+./scripts/inspect_db.sh
+
+# Or run a custom SQL query
+./scripts/inspect_db.sh "SELECT username, role FROM users;"
 ```
 
 ### Stop the stack (data persists in Docker volumes)
